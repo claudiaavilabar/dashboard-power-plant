@@ -83,7 +83,7 @@ st.dataframe(df_filtrado)
 
 st.subheader("Distribución de la capacidad instalada")
 
-fig1, ax1 = plt.subplots(figsize=(8,4))
+fig1, ax1 = plt.subplots(figsize=(8, 4))
 
 sns.histplot(
     data=df_filtrado,
@@ -94,6 +94,9 @@ sns.histplot(
     ax=ax1
 )
 
+ax1.set_xlabel("Capacidad instalada (MW)")
+ax1.set_ylabel("Cantidad de plantas")
+
 st.pyplot(fig1)
 
 # =====================
@@ -102,7 +105,7 @@ st.pyplot(fig1)
 
 st.subheader("Capacidad por tipo de combustible")
 
-fig2, ax2 = plt.subplots(figsize=(10,5))
+fig2, ax2 = plt.subplots(figsize=(10, 5))
 
 sns.boxplot(
     data=df_filtrado,
@@ -113,6 +116,9 @@ sns.boxplot(
 
 plt.xticks(rotation=45)
 
+ax2.set_xlabel("Tipo de combustible")
+ax2.set_ylabel("Capacidad instalada (MW)")
+
 st.pyplot(fig2)
 
 # =====================
@@ -121,7 +127,7 @@ st.pyplot(fig2)
 
 st.subheader("Cantidad de plantas por combustible")
 
-fig3, ax3 = plt.subplots(figsize=(8,4))
+fig3, ax3 = plt.subplots(figsize=(8, 4))
 
 df_filtrado["primary_fuel"].value_counts().plot(
     kind="bar",
@@ -130,7 +136,7 @@ df_filtrado["primary_fuel"].value_counts().plot(
 )
 
 ax3.set_xlabel("Combustible")
-ax3.set_ylabel("Cantidad")
+ax3.set_ylabel("Cantidad de plantas")
 
 st.pyplot(fig3)
 
@@ -141,8 +147,10 @@ st.pyplot(fig3)
 st.header("Validación Estadística")
 
 st.write("""
-La prueba estadística realizada en el análisis mostró que existen diferencias entre los grupos evaluados.
-Esto indica que las variaciones observadas no parecen ocurrir únicamente por azar y sugieren que el tipo de combustible está asociado a diferencias en las características de las plantas analizadas.
+La prueba estadística realizada en el análisis mostró que existen diferencias
+entre los grupos evaluados. Esto indica que las variaciones observadas no
+parecen ocurrir únicamente por azar y sugieren que el tipo de combustible
+está asociado a diferencias en las características de las plantas analizadas.
 """)
 
 # =====================
@@ -159,4 +167,46 @@ st.write("""
 • Se observan valores extremos de capacidad que reflejan la existencia de centrales de gran escala.
 
 • Los filtros permiten analizar de forma interactiva el comportamiento de las plantas según el combustible y la capacidad instalada.
+""")
+
+# =====================
+# COMPONENTE 2
+# =====================
+
+st.header("Componente 2: Narrativa analítica para audiencia no técnica")
+
+st.subheader("¿Qué analicé?")
+
+st.write("""
+Se analizó una base de datos internacional que contiene información de 29.910 plantas de generación eléctrica ubicadas en diferentes países del mundo. La base incluye información sobre el tipo de combustible utilizado para generar energía y la capacidad instalada de cada planta medida en megavatios (MW).
+
+El objetivo fue explorar cómo se distribuyen las plantas según la fuente de energía utilizada y analizar las diferencias existentes entre sus capacidades de generación.
+""")
+
+st.subheader("¿Qué encontré?")
+
+st.write("""
+Los resultados muestran que algunas fuentes de energía concentran una mayor cantidad de plantas dentro del conjunto de datos, mientras que otras presentan menos instalaciones, pero con capacidades de generación más elevadas.
+
+También se observó una gran variabilidad en la capacidad instalada de las plantas. Aunque la capacidad promedio es de 186,29 MW, existen centrales de gran escala que incrementan considerablemente este valor. Además, la distribución de las capacidades no es uniforme entre los diferentes tipos de combustible.
+
+La validación estadística realizada en el análisis mostró diferencias entre los grupos evaluados, lo que respalda la existencia de comportamientos distintos según la fuente de energía utilizada.
+""")
+
+st.subheader("¿Qué significa?")
+
+st.write("""
+Estos resultados indican que la cantidad de plantas no necesariamente refleja la cantidad de energía que pueden generar. Algunas tecnologías requieren muchas instalaciones de menor tamaño, mientras que otras dependen de un número reducido de centrales con una capacidad mucho mayor.
+
+Las diferencias identificadas sugieren que cada fuente de energía tiene características particulares y cumple funciones diferentes dentro de los sistemas de generación eléctrica.
+""")
+
+st.subheader("¿Qué se recomendaría?")
+
+st.write("""
+Se recomienda complementar este análisis con información relacionada con la producción real de energía, los costos operativos y los impactos ambientales de cada tecnología.
+
+También sería útil continuar monitoreando el crecimiento de las energías renovables y comparar su participación frente a las fuentes tradicionales para apoyar la toma de decisiones basadas en evidencia.
+
+Finalmente, se recomienda utilizar los filtros del dashboard para analizar diferentes grupos de plantas y comprender mejor las diferencias entre tecnologías energéticas.
 """)
