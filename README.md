@@ -1,72 +1,38 @@
-ANÁLISIS DE PLANTAS DE ENERGÍA DEL MUNDO
+``# Análisis de Plantas de Energía del Mundo
 
-DASHBOARD PUBLICADO
+https://dashboard-power-plant-qtozgs5m6rokqtfrm2qtxg.streamlit.app/
 
-[Ver Dashboard](https://dashboard-power-plant-qtozgs5m6rokqtfrm2qtxg.streamlit.app/)
+## Descripción del proyecto
+Este proyecto presenta un análisis exploratorio de datos sobre la infraestructura de generación eléctrica a nivel mundial. Se examina información de más de 28,000 plantas de energía distribuidas en diferentes países. El objetivo es entender qué tipos de energía se utilizan con mayor frecuencia, cuál es su capacidad de producción y qué patrones existen en la forma en que el mundo genera su electricidad. Para este estudio se utilizó la Base de Datos Mundial de Plantas de Energía, ya que ofrece una cobertura amplia y detallada que permite comparar distintas regiones y fuentes de energía.
 
-DESCRIPCIÓN DEL PROYECTO
+## Dashboard publicado
+🔗 *Acceder al dashboard:* https://dashboard-power-plant-qtozgs5m6rokqtfrm2qtxg.streamlit.app/
+![Captura del dashboard](captura_dashboard.png)
 
-Este proyecto presenta un análisis exploratorio de datos sobre la infraestructura de generación eléctrica a nivel mundial utilizando el conjunto de datos Global Power Plant Database.
+## Hallazgos principales del análisis
+- Las energías renovables como la hidroeléctrica, la solar y la eólica son las más numerosas en el mundo, lo que muestra una transición hacia fuentes más limpias.
+- Las plantas que utilizan carbón o energía nuclear, aunque son menos, tienen una capacidad de producción considerablemente mayor en promedio.
+- La mayoría de las plantas de energía son de tamaño pequeño o mediano; las instalaciones de gran escala son menos frecuentes.
 
-El análisis permite identificar cómo se distribuyen las plantas de energía según la fuente utilizada para generar electricidad, así como las diferencias en capacidad instalada entre las distintas tecnologías energéticas.
+## Instrucciones de instalación y ejecución local
 
-Para ello se desarrolló un dashboard interactivo en Streamlit que facilita la exploración de los datos mediante filtros y visualizaciones dinámicas.
+### Paso 1: Requisitos previos
+- Tener Python instalado en tu computadora
 
-El objetivo principal es comunicar hallazgos relevantes de manera clara y accesible, apoyando la comprensión de las características de las plantas eléctricas registradas en diferentes países del mundo.
+### Paso 2: Descargar el proyecto
+Clona o descarga los siguientes archivos en una carpeta:
+- app.py
+- global_power_plant_database.csv
+- requirements.txt
 
-CAPTURA DEL DASHBOARD
-
-captura_dashboard.png
-
-HALLAZGOS PRINCIPALES DEL ANÁLISIS
-
-Las plantas presentan diferencias importantes en su capacidad instalada según la fuente de energía utilizada.
-Algunos tipos de combustible concentran una mayor cantidad de plantas dentro del conjunto de datos.
-Se observan valores extremos de capacidad que reflejan la existencia de centrales eléctricas de gran escala.
-La distribución de la capacidad instalada no es uniforme entre los diferentes tipos de energía.
-Los filtros permiten analizar de forma interactiva distintos escenarios energéticos.
-
-INSTRUCCIONES DE INSTALACIÓN Y EJECUCIÓN LOCAL
-
-PASO 1: CLONAR EL REPOSITORIO
-
-git clone https://github.com/claudiaavilabar/dashboard-power-plant.git
-
-PASO 2: INGRESAR A LA CARPETA DEL PROYECTO
-
-cd dashboard-power-plant
-
-PASO 3: INSTALAR LAS DEPENDENCIAS
-
+### Paso 3: Instalar las librerías
+Abre la terminal en esa carpeta y ejecuta:
+```bash
 pip install -r requirements.txt
 
-PASO 4: EJECUTAR LA APLICACIÓN
+Información del estudiante
 
-streamlit run app.py
-
-PASO 5: ABRIR EL NAVEGADOR
-
-http://localhost:8501
-
-ESTRUCTURA DEL REPOSITORIO
-app.py
-global_power_plant_database.csv
-requirements.txt
-README.md
-captura_dashboard.png
-
-LIBRERÍAS UTILIZADAS
-streamlit
-pandas
-matplotlib
-seaborn
-
-INFORMACIÓN DEL ESTUDIANTE
-
-NOMBRE: Claudia Patricia Avila Barbosa
-
-CURSO: Programación para el Análisis de Datos
-
-UNIVERSIDAD: Universidad Nacional Abierta y a Distancia (UNAD)
-
-FECHA: Diciembre 2026
+*Nombre:* Claudia Patricia Ávila Barbosa
+*Universidad:* Universidad Nacional Abierta y a Distancia — UNAD
+*Curso:* Programación para el analisís de datos
+*Fecha:* 06 de Diciembre de 2026
