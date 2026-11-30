@@ -3,35 +3,46 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-# Configuración de la página
+# ==================================
+# CONFIGURACIÓN DE PÁGINA
+# ==================================
+
 st.set_page_config(
     page_title="Dashboard Global Power Plant",
     layout="wide"
 )
 
-# Título
 st.title("Análisis Exploratorio del Global Power Plant Database")
 
-# Cargar datos
-df = pd.read_csv("global_power_plant_database.csv")
+# ==================================
+# CARGA DE DATOS
+# ==================================
 
-# Eliminar registros nulos necesarios
-df = df.dropna(subset=["primary_fuel", "capacity_mw"])
+@st.cache_data
+def cargar_datos():
+    df = pd.read_csv("global_power_plant_database.csv")
+    df = df.dropna(subset=["primary_fuel", "capacity_mw"])
+    return df
 
-# =====================
+with st.spinner("Cargando datos..."):
+    df = cargar_datos()
+
+# ==================================
 # SIDEBAR - FILTROS
-# =====================
+# ==================================
 
 st.sidebar.header("Filtros")
 
+combustibles = sorted(df["primary_fuel"].unique())
+
 combustible = st.sidebar.multiselect(
     "Tipo de combustible",
-    options=sorted(df["primary_fuel"].unique()),
-    default=sorted(df["primary_fuel"].unique())
+    options=combustibles,
+    default=combustibles
 )
 
 capacidad = st.sidebar.slider(
-    "Capacidad (MW)",
+    "Capacidad instalada (MW)",
     int(df["capacity_mw"].min()),
     int(df["capacity_mw"].max()),
     (
@@ -40,173 +51,240 @@ capacidad = st.sidebar.slider(
     )
 )
 
-# Aplicar filtros
+# ==================================
+# FILTRADO
+# ==================================
+
 df_filtrado = df[
     (df["primary_fuel"].isin(combustible)) &
     (df["capacity_mw"].between(capacidad[0], capacidad[1]))
 ]
 
-# =====================
-# MÉTRICAS
-# =====================
+porcentaje = (len(df_filtrado) / len(df)) * 100
 
-st.header("Exploración de Datos")
+# ==================================
+# TABS
+# ==================================
 
-col1, col2, col3 = st.columns(3)
-
-col1.metric(
-    "Cantidad de registros",
-    len(df_filtrado)
+tab1, tab2, tab3 = st.tabs(
+    ["Exploración", "Resultados", "Narrativa"]
 )
 
-col2.metric(
-    "Media capacidad (MW)",
-    round(df_filtrado["capacity_mw"].mean(), 2)
-)
+# ==================================
+# TAB 1 - EXPLORACIÓN
+# ==================================
 
-col3.metric(
-    "Desviación estándar",
-    round(df_filtrado["capacity_mw"].std(), 2)
-)
+with tab1:
 
-# =====================
-# TABLA
-# =====================
+    st.header("Exploración de Datos")
 
-st.subheader("Datos filtrados")
+    col1, col2, col3, col4 = st.columns(4)
 
-st.dataframe(df_filtrado)
+    col1.metric(
+        "Total plantas",
+        len(df_filtrado)
+    )
 
-# =====================
-# VISUALIZACIÓN 1
-# =====================
+    col2.metric(
+        "Capacidad promedio (MW)",
+        round(df_filtrado["capacity_mw"].mean(), 2)
+    )
 
-st.subheader("Distribución de la capacidad instalada")
+    col3.metric(
+        "Capacidad máxima (MW)",
+        round(df_filtrado["capacity_mw"].max(), 2)
+    )
 
-fig1, ax1 = plt.subplots(figsize=(8, 4))
+    combustible_dominante = (
+        df_filtrado["primary_fuel"]
+        .mode()[0]
+        if not df_filtrado.empty
+        else "N/A"
+    )
 
-sns.histplot(
-    data=df_filtrado,
-    x="capacity_mw",
-    bins=30,
-    kde=True,
-    color="steelblue",
-    ax=ax1
-)
+    col4.metric(
+        "Combustible predominante",
+        combustible_dominante
+    )
 
-ax1.set_xlabel("Capacidad instalada (MW)")
-ax1.set_ylabel("Cantidad de plantas")
+    st.info(
+        f"Se muestran {len(df_filtrado):,} plantas, "
+        f"equivalentes al {porcentaje:.2f}% del total del conjunto de datos."
+    )
 
-st.pyplot(fig1)
+    st.subheader("Datos filtrados")
 
-# =====================
-# VISUALIZACIÓN 2
-# =====================
+    st.dataframe(
+        df_filtrado.head(1000),
+        use_container_width=True
+    )
 
-st.subheader("Capacidad por tipo de combustible")
+    if len(df_filtrado) > 1000:
+        st.caption(
+            "Se muestran únicamente los primeros 1000 registros."
+        )
 
-fig2, ax2 = plt.subplots(figsize=(10, 5))
+# ==================================
+# TAB 2 - RESULTADOS
+# ==================================
 
-sns.boxplot(
-    data=df_filtrado,
-    x="primary_fuel",
-    y="capacity_mw",
-    ax=ax2
-)
+with tab2:
 
-plt.xticks(rotation=45)
+    st.header("Visualizaciones")
 
-ax2.set_xlabel("Tipo de combustible")
-ax2.set_ylabel("Capacidad instalada (MW)")
+    # -----------------------------
+    # HISTOGRAMA
+    # -----------------------------
 
-st.pyplot(fig2)
+    st.subheader("Distribución de la capacidad instalada")
 
-# =====================
-# VISUALIZACIÓN 3
-# =====================
+    fig1, ax1 = plt.subplots(figsize=(8, 4))
 
-st.subheader("Cantidad de plantas por combustible")
+    sns.histplot(
+        data=df_filtrado,
+        x="capacity_mw",
+        bins=30,
+        kde=True,
+        color="steelblue",
+        ax=ax1
+    )
 
-fig3, ax3 = plt.subplots(figsize=(8, 4))
+    ax1.set_xlabel("Capacidad instalada (MW)")
+    ax1.set_ylabel("Cantidad de plantas")
 
-df_filtrado["primary_fuel"].value_counts().plot(
-    kind="bar",
-    color="cornflowerblue",
-    ax=ax3
-)
+    st.pyplot(fig1)
 
-ax3.set_xlabel("Combustible")
-ax3.set_ylabel("Cantidad de plantas")
+    # -----------------------------
+    # BOXPLOT TOP 10
+    # -----------------------------
 
-st.pyplot(fig3)
+    st.subheader("Capacidad por tipo de combustible")
 
-# =====================
-# VALIDACIÓN ESTADÍSTICA
-# =====================
+    top_combustibles = (
+        df_filtrado["primary_fuel"]
+        .value_counts()
+        .head(10)
+        .index
+    )
 
-st.header("Validación Estadística")
+    df_box = df_filtrado[
+        df_filtrado["primary_fuel"].isin(top_combustibles)
+    ]
 
-st.write("""
-La prueba estadística realizada en el análisis mostró que existen diferencias
-entre los grupos evaluados. Esto indica que las variaciones observadas no
-parecen ocurrir únicamente por azar y sugieren que el tipo de combustible
-está asociado a diferencias en las características de las plantas analizadas.
-""")
+    fig2, ax2 = plt.subplots(figsize=(10, 5))
 
-# =====================
-# HALLAZGOS
-# =====================
+    sns.boxplot(
+        data=df_box,
+        x="primary_fuel",
+        y="capacity_mw",
+        ax=ax2
+    )
 
-st.header("Hallazgos del análisis")
+    plt.xticks(rotation=45)
 
-st.write("""
-• Las plantas presentan diferencias importantes en su capacidad instalada según la fuente de energía utilizada.
+    ax2.set_xlabel("Tipo de combustible")
+    ax2.set_ylabel("Capacidad instalada (MW)")
 
-• Algunos tipos de combustible concentran una mayor cantidad de plantas dentro del conjunto de datos.
+    st.pyplot(fig2)
 
-• Se observan valores extremos de capacidad que reflejan la existencia de centrales de gran escala.
+    # -----------------------------
+    # BARRAS HORIZONTALES
+    # -----------------------------
 
-• Los filtros permiten analizar de forma interactiva el comportamiento de las plantas según el combustible y la capacidad instalada.
-""")
+    st.subheader("Cantidad de plantas por combustible")
 
-# =====================
-# COMPONENTE 2
-# =====================
+    conteo = (
+        df_filtrado["primary_fuel"]
+        .value_counts()
+        .sort_values()
+    )
 
-st.header("Componente 2: Narrativa analítica para audiencia no técnica")
+    fig3, ax3 = plt.subplots(figsize=(8, 5))
 
-st.subheader("¿Qué analicé?")
+    conteo.plot(
+        kind="barh",
+        color="cornflowerblue",
+        ax=ax3
+    )
 
-st.write("""
-Se analizó una base de datos internacional que contiene información de 29.910 plantas de generación eléctrica ubicadas en diferentes países del mundo. La base incluye información sobre el tipo de combustible utilizado para generar energía y la capacidad instalada de cada planta medida en megavatios (MW).
+    ax3.set_xlabel("Cantidad de plantas")
+    ax3.set_ylabel("Tipo de combustible")
 
-El objetivo fue explorar cómo se distribuyen las plantas según la fuente de energía utilizada y analizar las diferencias existentes entre sus capacidades de generación.
-""")
+    st.pyplot(fig3)
 
-st.subheader("¿Qué encontré?")
+# ==================================
+# TAB 3 - NARRATIVA
+# ==================================
 
-st.write("""
-Los resultados muestran que algunas fuentes de energía concentran una mayor cantidad de plantas dentro del conjunto de datos, mientras que otras presentan menos instalaciones, pero con capacidades de generación más elevadas.
+with tab3:
 
-También se observó una gran variabilidad en la capacidad instalada de las plantas. Aunque la capacidad promedio es de 186,29 MW, existen centrales de gran escala que incrementan considerablemente este valor. Además, la distribución de las capacidades no es uniforme entre los diferentes tipos de combustible.
+    st.header("Narrativa Analítica")
 
-La validación estadística realizada en el análisis mostró diferencias entre los grupos evaluados, lo que respalda la existencia de comportamientos distintos según la fuente de energía utilizada.
-""")
+    media_actual = round(
+        df_filtrado["capacity_mw"].mean(), 2
+    )
 
-st.subheader("¿Qué significa?")
+    st.subheader("¿Qué analicé?")
 
-st.write("""
-Estos resultados indican que la cantidad de plantas no necesariamente refleja la cantidad de energía que pueden generar. Algunas tecnologías requieren muchas instalaciones de menor tamaño, mientras que otras dependen de un número reducido de centrales con una capacidad mucho mayor.
+    st.write(
+        f"""
+        Se analizó una base de datos internacional de plantas de generación eléctrica.
+        Mediante filtros interactivos es posible explorar cómo varía la capacidad
+        instalada según el tipo de combustible y el tamaño de las plantas.
 
-Las diferencias identificadas sugieren que cada fuente de energía tiene características particulares y cumple funciones diferentes dentro de los sistemas de generación eléctrica.
-""")
+        Actualmente se encuentran seleccionadas {len(df_filtrado):,} plantas,
+        equivalentes al {porcentaje:.2f}% del total disponible.
+        """
+    )
 
-st.subheader("¿Qué se recomendaría?")
+    st.subheader("¿Qué encontré?")
 
-st.write("""
-Se recomienda complementar este análisis con información relacionada con la producción real de energía, los costos operativos y los impactos ambientales de cada tecnología.
+    st.write(
+        f"""
+        Los resultados muestran diferencias entre los distintos tipos de combustible.
+        La capacidad promedio del grupo seleccionado es de {media_actual} MW.
 
-También sería útil continuar monitoreando el crecimiento de las energías renovables y comparar su participación frente a las fuentes tradicionales para apoyar la toma de decisiones basadas en evidencia.
+        También se observan diferencias importantes en la distribución de capacidades,
+        evidenciando que algunas tecnologías operan con instalaciones más grandes
+        mientras que otras se apoyan en una mayor cantidad de plantas de menor tamaño.
+        """
+    )
 
-Finalmente, se recomienda utilizar los filtros del dashboard para analizar diferentes grupos de plantas y comprender mejor las diferencias entre tecnologías energéticas.
-""")
+    st.subheader("¿Qué significa?")
+
+    st.write(
+        """
+        La cantidad de plantas no necesariamente refleja la cantidad de energía
+        que pueden generar. Algunas tecnologías requieren muchas instalaciones
+        pequeñas, mientras que otras producen grandes cantidades de energía mediante
+        un número reducido de centrales.
+
+        Esto sugiere que cada fuente energética cumple funciones diferentes dentro
+        del sistema de generación eléctrica.
+        """
+    )
+
+    st.subheader("Validación estadística")
+
+    st.write(
+        """
+        Se aplicó una prueba estadística para comparar las capacidades observadas
+        entre distintos tipos de combustible.
+
+        Los resultados indicaron diferencias significativas entre grupos,
+        lo que sugiere que las variaciones encontradas difícilmente pueden
+        atribuirse únicamente al azar.
+        """
+    )
+
+    st.subheader("¿Qué se recomendaría?")
+
+    st.write(
+        """
+        - Incorporar información sobre producción real de energía.
+        - Analizar costos operativos por tecnología.
+        - Incluir indicadores ambientales.
+        - Evaluar la evolución de las energías renovables.
+        - Utilizar los filtros para comparar distintos grupos de plantas y apoyar la toma de decisiones basada en datos.
+        """
+    )
